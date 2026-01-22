@@ -1,0 +1,37 @@
+# Development Dockerfile for BEAR.Sunday with FrankenPHP
+FROM dunglas/frankenphp:php8.4
+
+# Install PHP extensions
+RUN install-php-extensions \
+    opcache \
+    pdo_mysql \
+    intl \
+    xdebug
+
+# Install composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Copy PHP configuration
+COPY frankenphp/docker/php.dev.ini /usr/local/etc/php/conf.d/app.ini
+
+# Copy Caddyfile
+COPY frankenphp/docker/Caddyfile /etc/caddy/Caddyfile
+
+# Set working directory
+WORKDIR /app
+
+# Set environment variables for development
+ENV BEAR_CONTEXT=hal-app \
+    MAX_REQUESTS=0 \
+    SERVER_NAME=:8080 \
+    FRANKENPHP_NUM_WORKERS=2
+
+# Health check
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Expose port
+EXPOSE 8080
+
+# Run FrankenPHP
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
