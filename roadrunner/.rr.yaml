@@ -1,0 +1,21 @@
+version: "3"
+
+server:
+  command: "php /app/roadrunner/bin/worker.php"
+  relay: pipes
+
+http:
+  address: "0.0.0.0:8082"
+  pool:
+    num_workers: 4
+    max_jobs: 1000
+    allocate_timeout: 60s
+    destroy_timeout: 60s
+
+logs:
+  mode: production
+  level: info
+  output: stdout
+
+status:
+  address: "0.0.0.0:2112"

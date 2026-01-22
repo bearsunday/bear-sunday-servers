@@ -1,0 +1,25 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: roadrunner/docker/Dockerfile.dev
+    ports:
+      - "8082:8082"
+      - "2112:2112"
+    volumes:
+      - ../app:/app/app:cached
+      - ./bin:/app/roadrunner/bin:cached
+      - ./.rr.yaml:/app/roadrunner/.rr.yaml:cached
+    environment:
+      BEAR_CONTEXT: hal-app
+      MAX_REQUESTS: "0"
+      XDEBUG_MODE: "off"
+      XDEBUG_CONFIG: "client_host=host.docker.internal"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
