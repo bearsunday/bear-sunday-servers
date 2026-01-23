@@ -9,6 +9,7 @@ jobs:
   frankenphp:
     name: FrankenPHP
     runs-on: ubuntu-latest
+    if: hashFiles('frankenphp/**') != ''
     defaults:
       run:
         working-directory: frankenphp
@@ -51,6 +52,7 @@ jobs:
   swoole:
     name: Swoole
     runs-on: ubuntu-latest
+    if: hashFiles('swoole/**') != ''
     defaults:
       run:
         working-directory: swoole
@@ -93,6 +95,7 @@ jobs:
   roadrunner:
     name: RoadRunner
     runs-on: ubuntu-latest
+    if: hashFiles('roadrunner/**') != ''
     defaults:
       run:
         working-directory: roadrunner
