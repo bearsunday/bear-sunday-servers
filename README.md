@@ -1,5 +1,9 @@
 # BEAR.Sunday Servers
 
+[![FrankenPHP](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/frankenphp.yml/badge.svg)](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/frankenphp.yml)
+[![Swoole](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/swoole.yml/badge.svg)](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/swoole.yml)
+[![RoadRunner](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/roadrunner.yml/badge.svg)](https://github.com/bearsunday/bear-sunday-servers/actions/workflows/roadrunner.yml)
+
 A collection of high-performance server implementations for BEAR.Sunday applications.
 
 ## Servers

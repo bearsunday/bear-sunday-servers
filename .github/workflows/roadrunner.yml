@@ -1,0 +1,66 @@
+name: RoadRunner
+
+on:
+  push:
+    branches: [main, 1.x]
+    paths:
+      - 'roadrunner/**'
+      - 'app/**'
+  pull_request:
+    paths:
+      - 'roadrunner/**'
+      - 'app/**'
+
+jobs:
+  roadrunner:
+    name: RoadRunner
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
+      - name: Build development image
+        working-directory: roadrunner
+        run: docker compose build
+
+      - name: Start container
+        working-directory: roadrunner
+        run: docker compose up -d
+
+      - name: Wait for container
+        run: sleep 10
+
+      - name: Health check
+        run: curl -f http://localhost:8082/
+
+      - name: Test endpoint
+        run: |
+          response=$(curl -s http://localhost:8082/)
+          echo "$response"
+          echo "$response" | grep -q "Hello BEAR.Sunday"
+
+      - name: Test with parameter
+        run: |
+          response=$(curl -s "http://localhost:8082/index?name=CI")
+          echo "$response"
+          echo "$response" | grep -q "Hello CI"
+
+      - name: Show logs on failure
+        if: failure()
+        working-directory: roadrunner
+        run: docker compose logs
+
+      - name: Stop container
+        if: always()
+        working-directory: roadrunner
+        run: docker compose down
