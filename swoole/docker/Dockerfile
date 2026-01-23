@@ -1,7 +1,7 @@
 # Production Dockerfile for BEAR.Sunday with Swoole
 FROM php:8.4-cli-alpine AS base
 
-ARG SWOOLE_VERSION=6.0.0
+ARG SWOOLE_VERSION=6.1.6
 
 # Install build dependencies and PHP extensions
 RUN apk add --no-cache \
