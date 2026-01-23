@@ -120,7 +120,7 @@ jobs:
 
       - name: Health check
         if: steps.check.outputs.exists == 'true'
-        run: curl -f http://localhost:8081/health
+        run: curl -f http://localhost:8081/
 
       - name: Test endpoint
         if: steps.check.outputs.exists == 'true'
@@ -190,7 +190,7 @@ jobs:
 
       - name: Health check
         if: steps.check.outputs.exists == 'true'
-        run: curl -f http://localhost:8082/health
+        run: curl -f http://localhost:8082/
 
       - name: Test endpoint
         if: steps.check.outputs.exists == 'true'
