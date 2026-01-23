@@ -1,0 +1,60 @@
+name: FrankenPHP
+
+on:
+  push:
+    branches: [main, 1.x]
+  pull_request:
+
+jobs:
+  frankenphp:
+    name: FrankenPHP
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
+      - name: Build development image
+        working-directory: frankenphp
+        run: docker compose build
+
+      - name: Start container
+        working-directory: frankenphp
+        run: docker compose up -d
+
+      - name: Wait for container
+        run: sleep 5
+
+      - name: Health check
+        run: curl -f http://localhost:8080/health
+
+      - name: Test endpoint
+        run: |
+          response=$(curl -s http://localhost:8080/)
+          echo "$response"
+          echo "$response" | grep -q "Hello BEAR.Sunday"
+
+      - name: Test with parameter
+        run: |
+          response=$(curl -s "http://localhost:8080/index?name=CI")
+          echo "$response"
+          echo "$response" | grep -q "Hello CI"
+
+      - name: Show logs on failure
+        if: failure()
+        working-directory: frankenphp
+        run: docker compose logs
+
+      - name: Stop container
+        if: always()
+        working-directory: frankenphp
+        run: docker compose down
