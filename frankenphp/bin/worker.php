@@ -33,6 +33,7 @@ $requestCount = 0;
 // Superglobals ($_GET, $_POST, $_SERVER, $GLOBALS) are automatically reset by FrankenPHP
 do {
     $running = frankenphp_handle_request(static function () use ($app, &$requestCount, $maxRequests): void {
+        $request = null;
         try {
             // Check HTTP cache
             if ($app->httpCache->isNotModified($_SERVER)) {
