@@ -1,11 +1,14 @@
 # Production Dockerfile for BEAR.Sunday with Swoole
 FROM php:8.4-cli-alpine AS base
 
+ARG SWOOLE_VERSION=6.0.0
+
 # Install build dependencies and PHP extensions
 RUN apk add --no-cache \
     $PHPIZE_DEPS \
     openssl-dev \
     linux-headers \
+    curl \
     curl-dev \
     libpq-dev \
     icu-dev \
@@ -13,7 +16,7 @@ RUN apk add --no-cache \
     opcache \
     pdo_mysql \
     intl \
-    && pecl install swoole \
+    && pecl install "swoole-${SWOOLE_VERSION}" \
     && docker-php-ext-enable swoole \
     && apk del $PHPIZE_DEPS linux-headers \
     && rm -rf /var/cache/apk/*
