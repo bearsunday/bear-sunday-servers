@@ -10,7 +10,7 @@
 	}
 }
 
-{$SERVER_NAME::8080} {
+{$SERVER_NAME:8080} {
 	# Root directory
 	root * /app/app/public
 

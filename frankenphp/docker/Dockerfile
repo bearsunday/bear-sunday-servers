@@ -56,7 +56,7 @@ ENV BEAR_CONTEXT=prod-hal-app \
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8080/health || exit 1
+    CMD wget -q --spider http://localhost:8080/health || exit 1
 
 # Expose port
 EXPOSE 8080
