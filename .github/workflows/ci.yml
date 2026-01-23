@@ -22,6 +22,18 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
       - name: Build development image
         if: steps.check.outputs.exists == 'true'
         working-directory: frankenphp
@@ -80,6 +92,18 @@ jobs:
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
       - name: Build development image
         if: steps.check.outputs.exists == 'true'
         working-directory: swoole
@@ -137,6 +161,18 @@ jobs:
           else
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
+
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
 
       - name: Build development image
         if: steps.check.outputs.exists == 'true'
