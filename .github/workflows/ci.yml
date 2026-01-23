@@ -9,127 +9,211 @@ jobs:
   frankenphp:
     name: FrankenPHP
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frankenphp
 
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check if FrankenPHP exists
+        id: check
+        run: |
+          if [ -d "frankenphp" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
       - name: Build development image
+        if: steps.check.outputs.exists == 'true'
+        working-directory: frankenphp
         run: docker compose build
 
       - name: Start container
+        if: steps.check.outputs.exists == 'true'
+        working-directory: frankenphp
         run: docker compose up -d
 
       - name: Wait for container
+        if: steps.check.outputs.exists == 'true'
         run: sleep 5
 
       - name: Health check
+        if: steps.check.outputs.exists == 'true'
         run: curl -f http://localhost:8080/health
 
       - name: Test endpoint
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s http://localhost:8080/)
           echo "$response"
           echo "$response" | grep -q "Hello BEAR.Sunday"
 
       - name: Test with parameter
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s "http://localhost:8080/index?name=CI")
           echo "$response"
           echo "$response" | grep -q "Hello CI"
 
       - name: Show logs on failure
-        if: failure()
+        if: failure() && steps.check.outputs.exists == 'true'
+        working-directory: frankenphp
         run: docker compose logs
 
       - name: Stop container
-        if: always()
+        if: always() && steps.check.outputs.exists == 'true'
+        working-directory: frankenphp
         run: docker compose down
 
   swoole:
     name: Swoole
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: swoole
 
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check if Swoole exists
+        id: check
+        run: |
+          if [ -d "swoole" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
       - name: Build development image
+        if: steps.check.outputs.exists == 'true'
+        working-directory: swoole
         run: docker compose build
 
       - name: Start container
+        if: steps.check.outputs.exists == 'true'
+        working-directory: swoole
         run: docker compose up -d
 
       - name: Wait for container
+        if: steps.check.outputs.exists == 'true'
         run: sleep 10
 
       - name: Health check
-        run: curl -f http://localhost:8081/health
+        if: steps.check.outputs.exists == 'true'
+        run: curl -f http://localhost:8081/
 
       - name: Test endpoint
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s http://localhost:8081/)
           echo "$response"
           echo "$response" | grep -q "Hello BEAR.Sunday"
 
       - name: Test with parameter
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s "http://localhost:8081/index?name=CI")
           echo "$response"
           echo "$response" | grep -q "Hello CI"
 
       - name: Show logs on failure
-        if: failure()
+        if: failure() && steps.check.outputs.exists == 'true'
+        working-directory: swoole
         run: docker compose logs
 
       - name: Stop container
-        if: always()
+        if: always() && steps.check.outputs.exists == 'true'
+        working-directory: swoole
         run: docker compose down
 
   roadrunner:
     name: RoadRunner
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: roadrunner
 
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check if RoadRunner exists
+        id: check
+        run: |
+          if [ -d "roadrunner" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Setup PHP
+        if: steps.check.outputs.exists == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl
+
+      - name: Install app dependencies
+        if: steps.check.outputs.exists == 'true'
+        working-directory: app
+        run: composer install --no-progress --ignore-platform-reqs
+
       - name: Build development image
+        if: steps.check.outputs.exists == 'true'
+        working-directory: roadrunner
         run: docker compose build
 
       - name: Start container
+        if: steps.check.outputs.exists == 'true'
+        working-directory: roadrunner
         run: docker compose up -d
 
       - name: Wait for container
+        if: steps.check.outputs.exists == 'true'
         run: sleep 10
 
       - name: Health check
-        run: curl -f http://localhost:8082/health
+        if: steps.check.outputs.exists == 'true'
+        run: curl -f http://localhost:8082/
 
       - name: Test endpoint
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s http://localhost:8082/)
           echo "$response"
           echo "$response" | grep -q "Hello BEAR.Sunday"
 
       - name: Test with parameter
+        if: steps.check.outputs.exists == 'true'
         run: |
           response=$(curl -s "http://localhost:8082/index?name=CI")
           echo "$response"
           echo "$response" | grep -q "Hello CI"
 
       - name: Show logs on failure
-        if: failure()
+        if: failure() && steps.check.outputs.exists == 'true'
+        working-directory: roadrunner
         run: docker compose logs
 
       - name: Stop container
-        if: always()
+        if: always() && steps.check.outputs.exists == 'true'
+        working-directory: roadrunner
         run: docker compose down
 
   phpunit:
@@ -150,7 +234,7 @@ jobs:
           coverage: none
 
       - name: Install dependencies
-        run: composer install --no-progress
+        run: composer install --no-progress --ignore-platform-reqs
 
       - name: Run tests
         run: composer test

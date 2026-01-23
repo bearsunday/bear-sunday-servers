@@ -1,0 +1,31 @@
+{
+	# Global options
+	admin off
+
+	# FrankenPHP global options
+	frankenphp {
+		worker /app/frankenphp/bin/worker.php {
+			num {$FRANKENPHP_NUM_WORKERS:4}
+		}
+	}
+}
+
+{$SERVER_NAME:8080} {
+	# Root directory
+	root * /app/app/public
+
+	# Compression
+	encode zstd br gzip
+
+	# Health check endpoint
+	respond /health 200
+
+	# Serve static files directly, route everything else to PHP worker
+	php_server
+
+	# Logging
+	log {
+		output stdout
+		format console
+	}
+}
