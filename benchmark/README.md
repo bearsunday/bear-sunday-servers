@@ -16,7 +16,15 @@ apt install wrk
 
 ## Usage
 
-### 1. Start servers
+### 1. Pre-compile application
+
+```bash
+(cd app && composer compile)
+```
+
+This generates DI containers and optimizations for production.
+
+### 2. Start servers
 
 ```bash
 # Start all servers (from repository root)
@@ -28,7 +36,7 @@ apt install wrk
 # Use your preferred traditional PHP setup
 ```
 
-### 2. Run benchmark
+### 3. Run benchmark
 
 ```bash
 ./benchmark/run.sh
@@ -61,6 +69,7 @@ DURATION=30s CONNECTIONS=200 ./benchmark/run.sh
 
 ## Notes
 
+- **Pre-compile is required** for accurate production benchmarks
 - Run on native Linux for accurate results (not Docker on macOS)
 - Ensure no other processes are consuming CPU
 - Run multiple times for consistent results
