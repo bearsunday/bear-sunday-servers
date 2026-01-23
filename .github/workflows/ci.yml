@@ -198,7 +198,7 @@ jobs:
           coverage: none
 
       - name: Install dependencies
-        run: composer install --no-progress
+        run: composer install --no-progress --ignore-platform-reqs
 
       - name: Run tests
         run: composer test
