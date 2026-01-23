@@ -1,0 +1,24 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: swoole/docker/Dockerfile.dev
+    ports:
+      - "8081:8081"
+    volumes:
+      - ../app:/app/app:cached
+      - ./bin:/app/swoole/bin:cached
+    environment:
+      BEAR_CONTEXT: hal-app
+      SWOOLE_IP: "0.0.0.0"
+      SWOOLE_PORT: "8081"
+      XDEBUG_MODE: "off"
+      XDEBUG_CONFIG: "client_host=host.docker.internal"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
