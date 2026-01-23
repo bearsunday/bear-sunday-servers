@@ -3,7 +3,13 @@ name: Swoole
 on:
   push:
     branches: [main, 1.x]
+    paths:
+      - 'swoole/**'
+      - 'app/**'
   pull_request:
+    paths:
+      - 'swoole/**'
+      - 'app/**'
 
 jobs:
   swoole:

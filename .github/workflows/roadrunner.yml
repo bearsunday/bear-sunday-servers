@@ -3,7 +3,13 @@ name: RoadRunner
 on:
   push:
     branches: [main, 1.x]
+    paths:
+      - 'roadrunner/**'
+      - 'app/**'
   pull_request:
+    paths:
+      - 'roadrunner/**'
+      - 'app/**'
 
 jobs:
   roadrunner:

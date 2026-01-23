@@ -3,7 +3,13 @@ name: FrankenPHP
 on:
   push:
     branches: [main, 1.x]
+    paths:
+      - 'frankenphp/**'
+      - 'app/**'
   pull_request:
+    paths:
+      - 'frankenphp/**'
+      - 'app/**'
 
 jobs:
   frankenphp:
