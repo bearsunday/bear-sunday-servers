@@ -1,0 +1,49 @@
+name: RoadRunner
+
+on:
+  push:
+    branches: [main, 1.x]
+  pull_request:
+
+jobs:
+  roadrunner:
+    name: RoadRunner
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: roadrunner
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build development image
+        run: docker compose build
+
+      - name: Start container
+        run: docker compose up -d
+
+      - name: Wait for container
+        run: sleep 10
+
+      - name: Health check
+        run: curl -f http://localhost:8082/health
+
+      - name: Test endpoint
+        run: |
+          response=$(curl -s http://localhost:8082/)
+          echo "$response"
+          echo "$response" | grep -q "Hello BEAR.Sunday"
+
+      - name: Test with parameter
+        run: |
+          response=$(curl -s "http://localhost:8082/index?name=CI")
+          echo "$response"
+          echo "$response" | grep -q "Hello CI"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop container
+        if: always()
+        run: docker compose down
