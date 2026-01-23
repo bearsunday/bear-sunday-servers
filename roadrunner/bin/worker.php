@@ -49,9 +49,22 @@ while ($psrRequest = $psr7Worker->waitRequest()) {
 
         // Check HTTP cache
         if ($app->httpCache->isNotModified($server)) {
-            $psr7Worker->respond(
-                $factory->createResponse(304)
-            );
+            ob_start();
+            $app->httpCache->transfer();
+            ob_get_clean();
+
+            $headers = headers_list();
+            header_remove();
+
+            $notModified = $factory->createResponse(304);
+            foreach ($headers as $header) {
+                $parts = explode(':', $header, 2);
+                if (count($parts) === 2) {
+                    $notModified = $notModified->withHeader(trim($parts[0]), trim($parts[1]));
+                }
+            }
+
+            $psr7Worker->respond($notModified);
             continue;
         }
 
