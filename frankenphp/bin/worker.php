@@ -5,9 +5,9 @@ declare(strict_types=1);
 /**
  * FrankenPHP Worker Mode Entry Point for BEAR.Sunday
  *
- * This script runs as a long-living worker process.
- * The application is bootstrapped once outside the request loop,
- * and each request is handled within frankenphp_handle_request().
+ * Note: This file is provided for reference.
+ * The actual worker is now integrated into app/public/index.php
+ * which handles both worker mode and standard mode.
  *
  * @see https://frankenphp.dev/docs/worker/
  */
@@ -19,46 +19,50 @@ use MyVendor\MyProject\Module\App;
 
 require dirname(__DIR__, 2) . '/app/autoload.php';
 
-// Get configuration from environment
-$context = getenv('BEAR_CONTEXT') ?: 'prod-hal-app';
-$maxRequests = (int) (getenv('MAX_REQUESTS') ?: 1000);
+// -------------------------------------------------------------
+// 1. Bootstrapping (リクエストループの外側で1回だけ実行)
+// -------------------------------------------------------------
 
-// Boot application once (outside the request loop)
+$context = getenv('BEAR_CONTEXT') ?: 'prod-hal-app';
+$maxRequests = (int) (getenv('MAX_REQUESTS') ?: 500);
+
+// アプリケーションの生成 (DIコンテナのビルドと初期化)
 $app = Injector::getInstance($context)->getInstance(AppInterface::class);
 assert($app instanceof App);
 
-$requestCount = 0;
+// -------------------------------------------------------------
+// 2. Request Handler Definition
+// -------------------------------------------------------------
 
-// FrankenPHP worker loop with callback
-// Superglobals ($_GET, $_POST, $_SERVER, $GLOBALS) are automatically reset by FrankenPHP
-do {
-    $running = frankenphp_handle_request(static function () use ($app, &$requestCount, $maxRequests): void {
-        $request = null;
-        try {
-            // Check HTTP cache
-            if ($app->httpCache->isNotModified($_SERVER)) {
-                $app->httpCache->transfer();
-
-                return;
-            }
-
-            // Route and execute request
-            $request = $app->router->match($GLOBALS, $_SERVER);
-            $response = $app->resource->{$request->method}->uri($request->path)($request->query);
-            assert($response instanceof ResourceObject);
-            $response->transfer($app->responder, $_SERVER);
-        } catch (Throwable $e) {
-            $app->throwableHandler->handle($e, $request ?? null)->transfer();
+$handler = static function () use ($app): void {
+    $request = null;
+    try {
+        if ($app->httpCache->isNotModified($_SERVER)) {
+            $app->httpCache->transfer();
+            return;
         }
 
-        // Garbage collection to prevent memory leaks
-        gc_collect_cycles();
-    });
+        $request = $app->router->match($GLOBALS, $_SERVER);
+        $response = $app->resource->{$request->method}->uri($request->path)($request->query);
 
-    $requestCount++;
+        assert($response instanceof ResourceObject);
+        $response->transfer($app->responder, $_SERVER);
 
-    // Restart worker after max requests (0 = unlimited)
-    if ($maxRequests > 0 && $requestCount >= $maxRequests) {
+    } catch (Throwable $e) {
+        $app->throwableHandler->handle($e, $request ?? null)->transfer();
+    }
+};
+
+// -------------------------------------------------------------
+// 3. Worker Loop
+// -------------------------------------------------------------
+
+ignore_user_abort(true);
+
+for ($nbRequests = 0; !$maxRequests || $nbRequests < $maxRequests; ++$nbRequests) {
+    $keepRunning = frankenphp_handle_request($handler);
+
+    if (!$keepRunning) {
         break;
     }
-} while ($running);
+}

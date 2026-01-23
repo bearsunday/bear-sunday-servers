@@ -2,12 +2,12 @@
 	# Global options
 	admin off
 
-	# FrankenPHP global options
+	# FrankenPHP worker mode
 	frankenphp {
-		worker /app/frankenphp/bin/worker.php {
-			num {$FRANKENPHP_NUM_WORKERS:4}
-		}
+		worker /app/app/public/index.php {$FRANKENPHP_NUM_WORKERS:4}
 	}
+
+	order php_server before file_server
 }
 
 {$SERVER_NAME:8080} {
@@ -20,7 +20,7 @@
 	# Health check endpoint
 	respond /health 200
 
-	# Serve static files directly, route everything else to PHP worker
+	# PHP server
 	php_server
 
 	# Logging
